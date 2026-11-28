@@ -12,6 +12,8 @@
 
 [![30 秒宣传片](docs/promo/poster.jpg)](docs/promo/kit-promo-30s.mp4)
 
+<p align="center"><img src="docs/promo/teaser.gif" alt="30 秒片前 6.6 秒" width="820"></p>
+
 30 秒说明为什么「门面满分」不等于「有人用」：策略层 4.9 / 14 的仓库，补上定位文档后同一项拿满。
 片子用 [huashu-motion](https://github.com/alchaincyf/huashu-motion) 的 t2 语法做成，终端截图是真跑出来的。
 → **[看片](docs/promo/kit-promo-30s.mp4)** · [teaser](docs/promo/teaser.gif) · [制作说明](docs/promo/README.md)
