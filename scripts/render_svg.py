@@ -70,7 +70,10 @@ svg{{display:block;width:{w}px;height:{h}px;}}</style></head>
         page_path = Path(tmp) / "page.html"
         page_path.write_text(page, encoding="utf-8")
         cmd = [chrome, "--headless=new", "--no-sandbox", "--disable-gpu",
-               "--hide-scrollbars", "--force-device-scale-factor", str(scale),
+               "--hide-scrollbars",
+               # 必须用 = 连接：分开写时数值会被当成第二个 target，
+               # 报 "Multiple targets are not supported in headless mode"
+               f"--force-device-scale-factor={scale}",
                f"--window-size={w},{h}",
                f"--screenshot={png_path.resolve()}", page_path.as_uri()]
         try:
