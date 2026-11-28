@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+.venv/
+venv/
+
+# 本地审计产物（含真实仓库路径与分数，不入库）
+out/
+REPO-AUDIT.md
+ACTION-PLAN.md
+POSITIONING.md
+MESSAGE.md
+LAUNCH.md
+METRICS.md
+.metrics/
+
+# 系统
+.DS_Store
+*.log
+.env
+.env.*
+*.key

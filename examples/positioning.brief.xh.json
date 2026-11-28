@@ -1,0 +1,71 @@
+{
+  "_note": "示例 brief：芯火 XH。这是工具生成的初稿，用户 / 场景 / 需求三样必须由作者本人确认（发散归工具，决定归你）。",
+  "product": "xh-forensics（芯火 XH）",
+  "category": "LLM API 供应链验真",
+  "category_sentence": "the open source alternative to 凭感觉判断",
+  "one_liner": "给接海外单的独立开发者：用命令行证明你转售的 API 是不是它声称的那个模型",
+  "audience": {
+    "name": "接海外单、只能用中转站出活的独立开发者",
+    "self_label": "接私活的 / 外包仔",
+    "gathering_places": [
+      "r/LLMDevs 与 r/LocalLLaMA 的中转站讨论帖",
+      "V2EX 酷工作 / 程序员节点",
+      "即刻与 Telegram 的 AI 接单群"
+    ],
+    "unavoidable_constraint": "客户合同里写死了模型名，而自己没有海外信用卡，只能走中转站"
+  },
+  "need": {
+    "sentence": "客户指定用 GPT-5，我手上只有中转站的 key",
+    "consequence": "交付了掉包模型，返工、退款、丢客户，且拿不出任何证据自证清白"
+  },
+  "status_quo": {
+    "current_workaround": "手打几道数学题试探、问群友、看别人的评测贴，凭感觉判断",
+    "tolerable": false
+  },
+  "alternatives": [
+    "手打几道题试探",
+    "在群里问「这家靠不靠谱」",
+    "看别人的评测贴",
+    "什么都不做，赌运气"
+  ],
+  "alternative_notes": {
+    "手打几道题试探": {
+      "why": "零成本、马上能做",
+      "fails": "模型自报家门的一句话本身就是后台生成的；换个采样温度结论就变"
+    },
+    "在群里问「这家靠不靠谱」": {
+      "why": "有真人经验",
+      "fails": "样本是别人的，时长和渠道都不同，无法验证你这条 key"
+    },
+    "看别人的评测贴": {
+      "why": "看起来有数据",
+      "fails": "评测日期一过，商家换了后端你也不知道"
+    },
+    "什么都不做，赌运气": {
+      "why": "省事",
+      "fails": "一次翻车的赔偿就超过省下的 API 费用"
+    }
+  },
+  "attributes": [
+    {
+      "attribute": "43 处探针调用点、12 类证据分组，输出 0–100 分与概率 P(正品)",
+      "value": "拿到一份能复述、能反驳的结论，而不是「感觉像」",
+      "proof": "每天探测原样落盘为 JSON；判决引擎回归基准 5/5"
+    },
+    {
+      "attribute": "全程本地运行，只监听 127.0.0.1，零遥测",
+      "value": "key 不出本机，敢在公司机器上跑",
+      "proof": "requirements.txt 仅 3 个运行时依赖；webapp 绑定 localhost"
+    },
+    {
+      "attribute": "判决之外还会产出可验证推理证明的核验结论（v0.7）",
+      "value": "服务商若声称支持零知识证明，能当场判断证明是否真绑定了这段回答",
+      "proof": "xh attest verify 会核输出哈希 / 主体模型 / 证明体量 / nonce"
+    }
+  ],
+  "not_for": [
+    "想找「哪个中转站最便宜」的人——本工具不比价",
+    "需要 7×24 在线监控的团队——它是单次取证，不是监控服务",
+    "只想看结论不想看证据的人——每条结论后面都跟着原始 JSON"
+  ]
+}
