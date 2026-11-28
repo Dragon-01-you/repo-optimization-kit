@@ -1,13 +1,46 @@
 # Repo Optimization Kit · v3.0
 
+[![CI](https://github.com/Dragon-01-you/repo-optimization-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/Dragon-01-you/repo-optimization-kit/actions/workflows/ci.yml)
+![License](https://img.shields.io/badge/license-MIT-blue.svg)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)
+![Dependencies](https://img.shields.io/badge/runtime%20deps-0-brightgreen.svg)
+![Stars](https://img.shields.io/github/stars/Dragon-01-you/repo-optimization-kit?style=social)
+
 把任意 GitHub 仓库包装到「值得点 star」的水准。**给 AI 用，不给人用。**
 
 五层顺序不能反：**先定人群，再定话术，再谈被看见，最后谈持续。**
+
+![五层流水线演示](assets/demo.gif)
+
+上面这段是真实运行输出：定位自检四项全过 → 审计打出 86/B → 文字体检命中两处。
 
 - 1 个主技能 `SKILL.md`（触发映射 + 五层工作流 + 证据契约）
 - 13 份参考手册（按需加载，不占上下文）
 - 9 个可运行脚本（除渲染外全部零依赖）
 - 6 个模板 + 4 个示例
+
+## 环境要求
+
+| 依赖 | 版本 | 用于 |
+|---|---|---|
+| Python | ≥ 3.10 | 全部脚本 |
+| Pillow | 任意 | `make_terminal_gif.py` / `crop_social_preview.py` |
+| headless Chrome | 任意 | `render_svg.py`（缺库时可降级 rsvg-convert） |
+| `GITHUB_TOKEN` | — | 仅 `audit.py --remote` / `benchmark.py` / `metrics.py` 读公开元数据 |
+
+除上述两项外，其余脚本**零依赖**，不需要虚拟环境。
+
+## 路线图
+
+- [x] 五层模型与五个对应脚本
+- [x] 文字体检（`voice.py`）
+- [x] `llms.txt` 模板与 GEO 检查
+- [x] CI 四版本矩阵
+- [ ] 英文 README（面向 build in public 的国际受众）
+- [ ] `pyproject.toml` 与 pip 安装路径
+- [ ] 失败样本库（高投入 0 star 的仓库，脱敏后）
+- [ ] Node / Go 生态的等价脚本
+
 
 ## 五层
 

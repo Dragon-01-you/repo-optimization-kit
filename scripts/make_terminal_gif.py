@@ -17,6 +17,7 @@
 """
 import argparse
 import json
+import re
 import sys
 
 from PIL import Image, ImageDraw, ImageFont
@@ -62,6 +63,35 @@ def load_lines(args):
     ]
 
 
+CJK_FONT_CANDIDATES = [
+    "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+    "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc",
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc",
+    "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+    "/System/Library/Fonts/PingFang.ttc",
+    "/System/Library/Fonts/Hiragino Sans GB.ttc",
+    "C:/Windows/Fonts/msyh.ttc",
+]
+HAS_CJK = re.compile(r"[\u4e00-\u9fff]")
+
+
+def pick_font(explicit: str, lines: list) -> tuple[str, bool]:
+    """选字体：内容含中文时优先用能渲染中文的字体，否则回退等宽英文字体。"""
+    import os
+    need_cjk = any(HAS_CJK.search(t) for t, _ in lines)
+    if explicit:
+        return explicit, True
+    if need_cjk:
+        for c in CJK_FONT_CANDIDATES:
+            if os.path.exists(c):
+                return c, True
+        print("[!] 内容含中文，但本机找不到 CJK 字体——中文会渲染成方块。\n"
+              "    装一个：apt-get install -y fonts-wqy-zenhei\n"
+              "    或把内容改成全英文（见 references/04-visuals.md）", file=sys.stderr)
+    return "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", not need_cjk
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -72,16 +102,19 @@ def main():
     ap.add_argument("--width", type=int, default=820)
     ap.add_argument("--height", type=int, default=500)
     ap.add_argument("--font-size", type=int, default=15)
-    ap.add_argument("--font", default="/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf")
+    ap.add_argument("--font", default=None,
+                    help="字体路径；默认自动选（含中文时用 CJK 字体）")
     ap.add_argument("--hold-frames", type=int, default=14)
     args = ap.parse_args()
 
-    try:
-        font = ImageFont.truetype(args.font, args.font_size)
-    except OSError:
-        sys.exit(f"字体不存在: {args.font}\n(容器内常见路径: /usr/share/fonts/truetype/dejavu/)")
-
     lines = load_lines(args)
+    font_path, safe = pick_font(args.font, lines)
+    try:
+        font = ImageFont.truetype(font_path, args.font_size)
+    except OSError:
+        sys.exit(f"字体不存在: {font_path}")
+    if args.font is None:
+        print(f"[*] 字体: {font_path}")
     W, H, BAR, PAD = args.width, args.height, 34, 18
     LINE_H = args.font_size + 7
     max_lines = (H - BAR - PAD * 2) // LINE_H

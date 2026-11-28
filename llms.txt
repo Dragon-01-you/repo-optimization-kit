@@ -1,0 +1,39 @@
+# repo-optimization-kit
+
+> 把 GitHub 仓库包装到值得点 star 的水准：五层方法（定位 → 信息架构 → 可得性 → 分发 → 度量），每层配一个可运行的脚本。给 AI 用，不给人用。
+
+## 核心文档
+
+- [README](https://github.com/Dragon-01-you/repo-optimization-kit#readme): 五层模型与全部命令
+- [L1 定位](https://github.com/Dragon-01-you/repo-optimization-kit/blob/main/references/10-positioning.md): 竞争替代品、四真四伪、收窄≠只服务一小撮
+- [L2 信息架构](https://github.com/Dragon-01-you/repo-optimization-kit/blob/main/references/11-message.md): 一句话 → 三支柱 → 证据 → 异议
+- [L3 可得性](https://github.com/Dragon-01-you/repo-optimization-kit/blob/main/references/09-brand-assets.md): 双重危机、识别资产、物理可得性 7 入口
+- [L4 分发](https://github.com/Dragon-01-you/repo-optimization-kit/blob/main/references/12-distribution.md): 发布时序、渠道、发布后复利、社区装置
+- [L5 度量](https://github.com/Dragon-01-you/repo-optimization-kit/blob/main/references/13-metrics.md): star 之外六指标与快照对比
+
+## 机器可读
+
+- [SKILL.md](https://raw.githubusercontent.com/Dragon-01-you/repo-optimization-kit/main/SKILL.md): Agent Skills 规范入口，触发映射与工作流
+- [references/00-rubric.md](https://github.com/Dragon-01-you/repo-optimization-kit/blob/main/references/00-rubric.md): 八维权重与证据格式（评分唯一事实源）
+- [examples/](https://github.com/Dragon-01-you/repo-optimization-kit/tree/main/examples): 一份完整定位文档 + 真实评分卡 + 行动清单
+
+## 脚本
+
+| 脚本 | 层 | 依赖 |
+|---|---|---|
+| `positioning.py` | L1 | 无 |
+| `message.py` | L2 | 无 |
+| `voice.py` | — | 无 |
+| `launch.py` | L4 | 无 |
+| `metrics.py` | L5 | 网络（可选 token） |
+| `audit.py` | L3 | 无（远端审计需 token） |
+| `benchmark.py` | L3 | 网络 + token |
+| `render_svg.py` | L3 | headless Chrome（可降级） |
+| `make_terminal_gif.py` | L3 | Pillow |
+| `crop_social_preview.py` | L3 | Pillow |
+
+## 引用
+
+- [LICENSE](https://github.com/Dragon-01-you/repo-optimization-kit/blob/main/LICENSE): MIT
+- [CHANGELOG](https://github.com/Dragon-01-you/repo-optimization-kit/blob/main/CHANGELOG.md)
+- [CONTRIBUTING](https://github.com/Dragon-01-you/repo-optimization-kit/blob/main/CONTRIBUTING.md)
