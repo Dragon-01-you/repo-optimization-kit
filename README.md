@@ -12,8 +12,9 @@
 
 [![30 秒宣传片](docs/promo/poster.jpg)](docs/promo/kit-promo-30s.mp4)
 
-30 秒说明为什么「门面满分」不等于「有人用」：561 行的 README、9 枚徽章、94 分，
-策略层却是 4.9 / 14。→ **[看片](docs/promo/kit-promo-30s.mp4)** · [teaser](docs/promo/teaser.gif)
+30 秒说明为什么「门面满分」不等于「有人用」：策略层 4.9 / 14 的仓库，补上定位文档后同一项拿满。
+片子用 [huashu-motion](https://github.com/alchaincyf/huashu-motion) 的 t2 语法做成，终端截图是真跑出来的。
+→ **[看片](docs/promo/kit-promo-30s.mp4)** · [teaser](docs/promo/teaser.gif) · [制作说明](docs/promo/README.md)
 
 - 1 个主技能 `SKILL.md`（触发映射 + 五层工作流 + 证据契约）
 - 13 份参考手册（按需加载，不占上下文）

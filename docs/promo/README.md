@@ -1,41 +1,32 @@
-# 30 秒宣传片 · 源文件
+# 30 秒宣传片
 
-片子是代码，不是剪辑软件工程：任意一帧都能重放。
+片子是**用 [huashu-motion](https://github.com/alchaincyf/huashu-motion) 做的**——不是从零写的合成，
+是这个项目自己的 t2「发布会界面」语法 + 引擎 + 音乐库。
 
-| 文件 | 作用 |
+| 文件 | 说明 |
 |---|---|
-| `source/index.html` | 合成。`window.render(t)` 是纯时间函数，`?t=12.5` 直接渲染该帧 |
-| `source/render.js` | puppeteer 逐帧截图 → `out/frames/*.png` |
-| `source/sound.py` | 按剪辑点合成音床（不是素材库） |
-| `kit-promo-30s.mp4` | 成片：30.000 s / 1920×1080 / 30 fps / −14.0 LUFS / −1.4 dBTP / 1.3 MB |
-| `poster.jpg` | 封面（S7 策略层 14.0/14） |
-| `teaser.gif` | 6.58 s / 960×540 / 320 KB |
+| `kit-promo-30s.mp4` | 成片：1920×1080 / 30 fps / **30.000 s** / −14.2 LUFS / 峰值 −1.5 dBFS / 26 MB |
+| `poster.jpg` | 落款帧（用于 README 首屏） |
+| `teaser.gif` | 前 6.58 s，800px / 10 fps |
+| `source/index.html` | 合成源文件（clip-spec 就是整部片子的内容） |
+| `source/treatment.md` | 节奏表、四个定帧、连续性链、偏离参考的理由 |
+| `source/calm-tech.mp3` | 音乐（huashu-motion 音乐库，许可见上游 `music/LICENSE.md`） |
 
-## 重跑
+## 片子里的东西都是真的
 
-```bash
-npm i puppeteer-core
-node source/render.js --out out/frames --fps 30 --dur 30
+- 终端截图是本机跑出来的输出（`positioning.py --check` / `audit.py .`），不是画的界面
+- 背景深蓝钢灰＝产品自己的 `--paper`/`--ink`/`--navy` 家族，不是模板默认的品红
+- 数字：`4.9 / 14`、`14.0 / 14`、`80 / 100`、`19 / 19`、`10 个脚本` 全部能在仓库里复算
 
-python3 source/sound.py out/sound.wav
-ffmpeg -y -i out/sound.wav -af "volume=5.1dB,alimiter=limit=-1.5dB:level=false" out/sound_master.wav
+## 引擎与检查
 
-ffmpeg -y -framerate 30 -i out/frames/%04d.png -i out/sound_master.wav \
-  -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a aac -b:a 192k -t 30.000 kit-promo-30s.mp4
+```sh
+om check .              # 0 errors 0 warnings
+om sound .              # 12/12 剪辑点落在节拍上
+om render .             # → out/…-v2.mp4
+om qa out/…-v2.mp4     # 无单帧突变、无空首帧
 ```
 
-## 剪辑点
-
-`0.0 / 2.62 / 6.04 / 9.44 / 13.04 / 17.04 / 21.54 / 26.04`
-
-`13.04` 是全片唯一的停顿，音床在这一帧用一次 sub-drop。改剪辑点必须同时改 `sound.py` 的 `CUTS`。
-
-## 画面里的每个数字
-
-| 数字 | 出处 |
-|---|---|
-| 561 行 / 19 个 H2 / 9 枚徽章 / 94 分 | `audit.py` 对 xh-forensics 的实测（旧七维口径） |
-| 策略层 4.9 / 14 | 新八维口径下的实测值，缺 `POSITIONING.md` |
-| 14.0 / 14、19 / 19、10 个脚本、0 依赖 | 本仓库补完定位后重跑的实测值 |
-
-没有编造的数字。
+两处对 huashu-motion 的偏离，都写在 `source/treatment.md` 里：
+1. 强调色用产品海军蓝 `#132A5E` 的同色相提亮版（深底上原色不可见）
+2. t2 语法默认的品红光斑换成产品自己的深蓝/钢灰；首帧改成 62% 进度入画（首帧即海报）
