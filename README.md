@@ -1,18 +1,19 @@
 # Repo Optimization Kit · v3.0
 
 [![CI](https://github.com/Dragon-01-you/repo-optimization-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/Dragon-01-you/repo-optimization-kit/actions/workflows/ci.yml)
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)
-![Dependencies](https://img.shields.io/badge/runtime%20deps-0-brightgreen.svg)
-![Stars](https://img.shields.io/github/stars/Dragon-01-you/repo-optimization-kit?style=social)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](#环境要求)
+[![Dependencies](https://img.shields.io/badge/runtime%20deps-0-brightgreen.svg)](#环境要求)
+[![Stars](https://img.shields.io/github/stars/Dragon-01-you/repo-optimization-kit?style=social)](https://github.com/Dragon-01-you/repo-optimization-kit)
 
 把任意 GitHub 仓库包装到「值得点 star」的水准。**给 AI 用，不给人用。**
 
 五层顺序不能反：**先定人群，再定话术，再谈被看见，最后谈持续。**
 
-![五层流水线演示](assets/demo.gif)
+[![30 秒宣传片](docs/promo/poster.jpg)](docs/promo/kit-promo-30s.mp4)
 
-上面这段是真实运行输出：定位自检四项全过 → 审计打出 86/B → 文字体检命中两处。
+30 秒说明为什么「门面满分」不等于「有人用」：561 行的 README、9 枚徽章、94 分，
+策略层却是 4.9 / 14。→ **[看片](docs/promo/kit-promo-30s.mp4)** · [teaser](docs/promo/teaser.gif)
 
 - 1 个主技能 `SKILL.md`（触发映射 + 五层工作流 + 证据契约）
 - 13 份参考手册（按需加载，不占上下文）
@@ -42,6 +43,19 @@
 - [ ] Node / Go 生态的等价脚本
 
 
+## 目录
+
+- [五层](#五层)
+- [终端演示](#终端演示)
+- [环境要求](#环境要求)
+- [怎么交给别的 AI](#怎么交给别的-ai)
+- [5 分钟上手](#5-分钟上手)
+- [包含什么](#包含什么)
+- [相比 v2 的关键变化](#相比-v2-的关键变化)
+- [设计来源](#设计来源都可公开查证)
+- [路线图](#路线图)
+- [参与贡献](#参与贡献)
+
 ## 五层
 
 | 层 | 一句话 | 脚本 |
@@ -66,6 +80,12 @@
 > 截图 / 抽帧）；做不到的标 `Hypothesis` 并写进未完成项。
 
 **方式三**：只复制 `SKILL.md` + `scripts/positioning.py` + `scripts/audit.py`，其余按需再取。
+
+## 终端演示
+
+![五层流水线演示](assets/demo.gif)
+
+真实运行输出：定位自检四项全过 → 审计打出 86/B → 文字体检命中两处。
 
 ## 5 分钟上手
 
@@ -161,6 +181,10 @@ examples/                 真实评分卡 + 行动清单 + 一份完整定位（
 - 不能通过 API 上传社交预览图（GitHub 未开放）
 - 不保证排名或引用率（GEO 是概率游戏，方法只提高上限）
 - 不刷 star、不做互关、不买推广
+
+## 参与贡献
+
+见 [CONTRIBUTING.md](CONTRIBUTING.md)。提交前跑 `python3 tests/smoke.py`（19 项，零依赖）。
 
 ## 一条总原则
 

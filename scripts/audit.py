@@ -548,6 +548,121 @@ def render_md(path: Path, results: list[dict], s: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def render_html(root: Path, results: list[dict], s: dict) -> str:
+    """单文件 HTML 报告：不依赖任何外部资源，双击可开，可直接放 Pages。"""
+    from datetime import date
+    esc = lambda x: (str(x).replace("&", "&amp;").replace("<", "&lt;")  # noqa: E731
+                     .replace(">", "&gt;").replace('"', "&quot;"))
+
+    def ring(score: int) -> str:
+        r, c = 78, 2 * 3.14159265 * 78
+        off = c * (1 - score / 100)
+        return (f'<svg viewBox="0 0 200 200" class="ring" aria-label="总分 {score}">'
+                f'<circle cx="100" cy="100" r="{r}" class="ring-t"/>'
+                f'<circle cx="100" cy="100" r="{r}" class="ring-v" '
+                f'stroke-dasharray="{c:.1f}" stroke-dashoffset="{off:.1f}"/></svg>')
+
+    dims = []
+    for key, g in s["groups"].items():
+        pct = (g["earned"] / g["max"] * 100) if g["max"] else 0
+        cls = "ok" if pct >= 85 else "warn" if pct >= 60 else "bad"
+        dims.append(
+            f'<div class="dim"><div class="dim-h"><span>{esc(g["label"])}</span>'
+            f'<b>{g["earned"]:.1f}<i>/{g["max"]}</i></b></div>'
+            f'<div class="bar"><span class="{cls}" style="width:{pct:.1f}%"></span></div></div>')
+
+    icon = {"pass": "✓", "warn": "!", "fail": "×", "skip": "–"}
+    groups = []
+    for key, label, _ in GROUPS + [("remote", "远端（GitHub API）", 0)]:
+        rs = [r for r in results if r["group"] == key]
+        if not rs:
+            continue
+        rows = "".join(
+            f'<li class="{r["status"]}"><span class="ic">{icon[r["status"]]}</span>'
+            f'<span class="cid">{esc(r["id"])}</span>'
+            f'<span class="det">{esc(r["detail"])}</span></li>'
+            for r in rs)
+        groups.append(f'<section class="grp"><h3>{esc(label)}</h3><ul>{rows}</ul></section>')
+
+    fixes = sorted([r for r in results if r["status"] in ("fail", "warn") and r["weight"] > 0],
+                   key=lambda r: -r["weight"])
+    fix_rows = "".join(
+        f'<tr><td>{i}</td><td><code>{esc(r["id"])}</code></td>'
+        f'<td>{esc(r["fix"] or r["detail"])}</td><td class="w">{r["weight"]:g}</td></tr>'
+        for i, r in enumerate(fixes[:12], 1))
+    fix_block = (f'<section class="grp"><h3>优先修复（按权重收益）</h3>'
+                 f'<table><thead><tr><th>#</th><th>项</th><th>动作</th><th>分</th></tr></thead>'
+                 f'<tbody>{fix_rows}</tbody></table></section>') if fixes else ""
+
+    return f"""<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(root.name)} · 仓库审计 {s['score']}/100</title>
+<style>
+:root{{--paper:#F4F4F2;--ink:#111;--muted:#6E6B64;--hair:#D4D2CC;--faint:#EAE8E3;
+--navy:#132A5E;--ok:#1F6F4A;--warn:#8A6A12;--bad:#8C2F2A;--radius:10px}}
+@media (prefers-color-scheme:dark){{:root{{--paper:#141414;--ink:#ECEAE6;--muted:#9C988F;
+--hair:#33312E;--faint:#22211F;--navy:#9DB4E8;--ok:#6FD3A2;--warn:#E0B85C;--bad:#E88C86}}}}
+*{{box-sizing:border-box;margin:0;padding:0}}
+body{{background:var(--paper);color:var(--ink);font:400 15px/1.7 "Noto Sans CJK SC",
+"PingFang SC",system-ui,sans-serif;padding:56px 24px 96px;-webkit-font-smoothing:antialiased}}
+.wrap{{max-width:1040px;margin:0 auto}}
+.k{{font-size:12px;letter-spacing:.34em;color:var(--muted);text-transform:uppercase}}
+h1{{font-size:38px;line-height:1.2;font-weight:600;margin-top:14px;letter-spacing:-.01em}}
+.sub{{color:var(--muted);margin-top:10px;font-size:14px}}
+.hero{{display:flex;gap:48px;align-items:center;margin:40px 0 48px;
+padding:36px 40px;border:1px solid var(--hair);border-radius:var(--radius)}}
+.ring{{width:168px;height:168px;transform:rotate(-90deg);flex:none}}
+.ring-t{{fill:none;stroke:var(--faint);stroke-width:14}}
+.ring-v{{fill:none;stroke:var(--navy);stroke-width:14;stroke-linecap:round}}
+.sc{{font-size:64px;font-weight:200;font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1}}
+.sc i{{font-size:22px;color:var(--muted);font-style:normal}}
+.grade{{display:inline-block;margin-top:12px;padding:3px 14px;border:1px solid var(--navy);
+color:var(--navy);border-radius:999px;font-size:13px;letter-spacing:.1em}}
+.dims{{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:14px 32px}}
+.dim-h{{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px}}
+.dim-h b{{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}}
+.dim-h i{{color:var(--muted);font-style:normal;font-size:12px}}
+.bar{{height:5px;background:var(--faint);border-radius:3px;overflow:hidden}}
+.bar span{{display:block;height:100%;border-radius:3px}}
+.bar .ok{{background:var(--ok)}}.bar .warn{{background:var(--warn)}}.bar .bad{{background:var(--bad)}}
+.grp{{margin-top:40px}}
+.grp h3{{font-size:15px;font-weight:600;letter-spacing:.06em;padding-bottom:10px;
+border-bottom:1px solid var(--hair);margin-bottom:6px}}
+ul{{list-style:none}}
+li{{display:flex;gap:14px;padding:9px 0;border-bottom:1px solid var(--faint);font-size:14px}}
+li .ic{{width:18px;flex:none;font-weight:600;text-align:center}}
+li.pass .ic{{color:var(--ok)}}li.warn .ic{{color:var(--warn)}}li.fail .ic{{color:var(--bad)}}
+li.skip .ic{{color:var(--muted)}}
+li .cid{{width:150px;flex:none;color:var(--muted);font-family:ui-monospace,monospace;font-size:12.5px}}
+li .det{{flex:1;color:var(--ink)}}
+table{{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}}
+th,td{{text-align:left;padding:9px 10px;border-bottom:1px solid var(--faint);vertical-align:top}}
+th{{font-weight:500;color:var(--muted);font-size:12.5px;letter-spacing:.06em}}
+td code{{font-family:ui-monospace,monospace;font-size:12.5px;color:var(--navy)}}
+td.w{{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);width:44px}}
+footer{{margin-top:56px;padding-top:18px;border-top:1px solid var(--hair);
+color:var(--muted);font-size:12.5px;display:flex;justify-content:space-between;gap:20px}}
+@media (max-width:820px){{.hero{{flex-direction:column;align-items:flex-start}}
+.dims{{grid-template-columns:1fr}}}}
+@media print{{body{{padding:0}}.hero,li,tr{{break-inside:avoid}}}}
+</style></head><body><div class="wrap">
+<div class="k">repo audit</div>
+<h1>{esc(root.name)}</h1>
+<div class="sub">生成于 {date.today().isoformat()} · 八维 100 分制 · 证据逐项可复核</div>
+<div class="hero">{ring(s['score'])}
+  <div><div class="sc">{s['score']}<i>/100</i></div>
+  <div class="grade">等级 {s['grade']}</div></div>
+  <div class="dims">{''.join(dims)}</div>
+</div>
+{''.join(groups)}
+{fix_block}
+<footer><span>由 repo-optimization-kit · scripts/audit.py 生成</span>
+<span>分数高不代表项目好，只代表门面没丢分</span></footer>
+</div></body></html>
+"""
+
+
 def render_action_plan(root: Path, results: list[dict], s: dict) -> str:
     """把 warn/fail 转成按「收益/成本」排序的行动清单。"""
     manual = {"social", "remote_desc", "remote_topics", "remote_homepage", "large_files"}
@@ -580,6 +695,8 @@ def main() -> int:
     ap.add_argument("--out", default=None, help="输出 Markdown 报告路径（默认仅打印）")
     ap.add_argument("--artifacts", nargs="?", const=".", default=None, metavar="DIR",
                     help="落盘两份交付物 REPO-AUDIT.md + ACTION-PLAN.md 到 DIR（默认当前目录）")
+    ap.add_argument("--html", default=None, metavar="FILE",
+                    help="输出单文件 HTML 报告（可双击打开，可放 Pages）")
     ap.add_argument("--remote", default=None, metavar="OWNER/REPO", help="补查 GitHub 远端元数据")
     ap.add_argument("--token", default=os.environ.get("GITHUB_TOKEN"), help="GitHub token（默认读环境变量）")
     args = ap.parse_args()
@@ -619,6 +736,11 @@ def main() -> int:
         (outdir / "ACTION-PLAN.md").write_text(
             render_action_plan(root, results, s), encoding="utf-8")
         print(f"[+] 交付物: {outdir / 'REPO-AUDIT.md'} / {outdir / 'ACTION-PLAN.md'}")
+    if args.html:
+        hp = Path(args.html)
+        hp.parent.mkdir(parents=True, exist_ok=True)
+        hp.write_text(render_html(root, results, s), encoding="utf-8")
+        print(f"[+] HTML 报告: {hp}")
     return 0 if s["score"] >= 80 else 1
 
 
