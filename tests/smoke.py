@@ -13,11 +13,22 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
-ALL = ["positioning", "message", "voice", "launch", "metrics", "audit",
-       "benchmark", "render_svg", "make_terminal_gif", "crop_social_preview"]
+CORE = ["positioning", "message", "voice", "launch", "metrics", "audit",
+        "benchmark", "render_svg"]
+# 这两个要 Pillow，是可选依赖：没装就跳过，不算失败（CI 里会装上，所以 CI 一定测到）
+MEDIA = ["make_terminal_gif", "crop_social_preview"]
 
 ok = 0
+skipped = []
 fail = []
+
+
+def have_pil() -> bool:
+    try:
+        import PIL  # noqa: F401
+    except ImportError:
+        return False
+    return True
 
 
 def run(args, **kw):
@@ -37,7 +48,15 @@ def check(name, cond, detail=""):
 
 def main() -> int:
     print("[1] 每个脚本都能 --help")
-    for s in ALL:
+    pil = have_pil()
+    for s in CORE:
+        r = run([str(SCRIPTS / f"{s}.py"), "--help"])
+        check(f"{s}.py --help", r.returncode == 0, r.stderr[-200:])
+    for s in MEDIA:
+        if not pil:
+            skipped.append(s)
+            print(f"  [SKIP] {s}.py --help — 需要 Pillow（可选依赖）")
+            continue
         r = run([str(SCRIPTS / f"{s}.py"), "--help"])
         check(f"{s}.py --help", r.returncode == 0, r.stderr[-200:])
 
@@ -96,7 +115,9 @@ def main() -> int:
         except Exception:  # noqa: BLE001
             check("voice 输出 JSON", False)
 
-    print(f"\n{ok} 通过，{len(fail)} 失败")
+    print(f"\n{ok} 通过，{len(fail)} 失败" + (f"，{len(skipped)} 跳过" if skipped else ""))
+    if skipped:
+        print("跳过项（需要 Pillow）：" + ", ".join(skipped))
     if fail:
         print("失败项：" + ", ".join(fail))
     return 0 if not fail else 1

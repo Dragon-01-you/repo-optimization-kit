@@ -23,6 +23,10 @@ jobs:
       - name: Install ruff
         run: pip install ruff
 
+      # Pillow 是可选依赖，只有两个媒体脚本要；装上它们，冒烟测试才能覆盖到
+      - name: Install Pillow
+        run: pip install pillow
+
       - name: Lint (errors only)
         run: ruff check scripts/ --select F,E9
 
