@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>repo-optimization-kit · 30s</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+  :root{
+    --paper:#F4F4F2;
+    --ink:#111111;
+    --hair:#D4D2CC;
+    --faint:#EAE8E3;
+    --navy:#132A5E;
+    --sans:"Noto Sans CJK SC","Noto Sans","DejaVu Sans",sans-serif;
+    --serif:"Noto Serif CJK SC","Noto Serif",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1920px;height:1080px;overflow:hidden;background:var(--paper)}
+  body{font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
+  #stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--paper)}
+  .shot{position:absolute;inset:0;opacity:0;will-change:opacity,transform}
+  .pad{padding:0 152px}
+
+  /* 通用排版 */
+  .kicker{font-size:19px;letter-spacing:.34em;color:#7A776F;text-transform:uppercase}
+  .h1{font-size:76px;line-height:1.1;font-weight:600;letter-spacing:-.01em}
+  .h2{font-size:52px;line-height:1.2;font-weight:500}
+  .body{font-size:26px;line-height:1.75;color:#3A3833}
+  .small{font-size:20px;line-height:1.6;color:#7A776F}
+  .num{font-variant-numeric:tabular-nums;font-weight:200;letter-spacing:-.03em}
+  .rule{height:1px;background:var(--hair);transform-origin:left center}
+  .navy{color:var(--navy)}
+  .serif{font-family:var(--serif);font-weight:700}
+
+  /* S1 */
+  #s1 .big{position:absolute;left:152px;top:236px;font-size:520px;line-height:.82}
+  #s1 .unit{position:absolute;left:170px;top:770px;font-size:22px;letter-spacing:.5em;color:#7A776F}
+  #s1 .say{position:absolute;right:152px;top:388px;width:660px;text-align:right}
+  #s1 .say .h2{font-size:58px}
+
+  /* S2 */
+  #s2 .head{position:absolute;left:152px;top:132px}
+  #s2 .rows{position:absolute;left:152px;right:152px;top:300px}
+  #s2 .row{display:flex;align-items:baseline;justify-content:space-between;
+           padding:30px 0;border-top:1px solid var(--hair)}
+  #s2 .row .k{font-size:30px;color:#3A3833}
+  #s2 .row .v{font-size:64px}
+  #s2 .foot{position:absolute;left:152px;bottom:118px;font-size:22px;color:#7A776F}
+
+  /* S3 */
+  #s3 .head{position:absolute;left:152px;top:150px}
+  #s3 .score{position:absolute;left:152px;top:250px;font-size:300px;line-height:.9;color:#C9C6BF}
+  #s3 .barlab{position:absolute;left:152px;top:640px;font-size:26px;color:#3A3833}
+  #s3 .track{position:absolute;left:152px;right:152px;top:700px;height:22px;background:var(--faint)}
+  #s3 .fill{position:absolute;left:0;top:0;height:22px;background:var(--navy);width:0}
+  #s3 .q{position:absolute;left:152px;top:790px;font-size:56px;font-weight:600}
+
+  /* S4 */
+  #s4 .head{position:absolute;left:152px;top:132px}
+  #s4 .rows{position:absolute;left:152px;right:152px;top:280px}
+  #s4 .row{display:flex;align-items:center;gap:36px;padding:34px 0;border-top:1px solid var(--hair)}
+  #s4 .id{width:64px;font-size:30px;color:#7A776F}
+  #s4 .name{flex:1;font-size:40px;font-weight:500}
+  #s4 .note{font-size:23px;color:#7A776F;width:520px;text-align:right}
+  #s4 .mk{width:52px;text-align:right;font-size:44px}
+
+  /* S5 */
+  #s5 .wrap{position:absolute;inset:0;display:flex;flex-direction:column;
+            align-items:center;justify-content:center;gap:34px}
+  #s5 .a{font-size:112px;font-weight:600;letter-spacing:-.01em}
+  #s5 .b{font-size:40px;color:#3A3833}
+  #s5 .ln{width:220px;height:1px;background:var(--navy)}
+
+  /* S6 */
+  #s6 .head{position:absolute;left:152px;top:126px}
+  #s6 .layers{position:absolute;left:152px;right:152px;top:286px}
+  #s6 .ly{display:flex;align-items:center;gap:40px;padding:26px 0;border-top:1px solid var(--hair)}
+  #s6 .ly .tag{width:78px;font-size:24px;color:#7A776F;letter-spacing:.12em}
+  #s6 .ly .nm{width:330px;font-size:40px;font-weight:500}
+  #s6 .ly .sc{font-size:24px;color:#7A776F;font-family:"DejaVu Sans Mono",monospace}
+  #s6 .ly .dot{width:12px;height:12px;border-radius:50%;background:var(--hair)}
+
+  /* S7 */
+  #s7 .head{position:absolute;left:152px;top:140px}
+  #s7 .big{position:absolute;left:152px;top:250px;font-size:250px;line-height:.9}
+  #s7 .big .u{font-size:80px;color:#7A776F}
+  #s7 .met{position:absolute;right:152px;top:330px;width:700px}
+  #s7 .met .r{display:flex;justify-content:space-between;padding:26px 0;border-top:1px solid var(--hair);font-size:28px}
+  #s7 .met .r b{font-weight:500}
+  #s7 .foot{position:absolute;left:152px;bottom:120px;font-size:24px;color:#7A776F;font-family:"DejaVu Sans Mono",monospace}
+
+  /* S8 */
+  #s8 .wrap{position:absolute;inset:0;display:flex;flex-direction:column;
+            align-items:flex-start;justify-content:center;padding:0 152px;gap:28px}
+  #s8 .name{font-size:88px;font-weight:600;letter-spacing:-.02em}
+  #s8 .url{font-size:34px;color:var(--navy);font-family:"DejaVu Sans Mono",monospace}
+  #s8 .tag{font-size:30px;color:#3A3833}
+  #s8 .ln{width:100%;height:1px;background:var(--hair);margin:18px 0}
+  #s8 .meta{display:flex;gap:56px;font-size:21px;color:#7A776F;letter-spacing:.06em}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- S1 钩子：2 star -->
+  <section class="shot" id="s1">
+    <div class="big num" id="s1n">2</div>
+    <div class="unit" id="s1u">STARS</div>
+    <div class="say">
+      <div class="kicker" id="s1k">一个真实的仓库</div>
+      <div class="h2" id="s1h" style="margin-top:26px">写了两个月<br>发出去，没有人用</div>
+    </div>
+  </section>
+
+  <!-- S2 摊开：体检报告 -->
+  <section class="shot" id="s2">
+    <div class="head">
+      <div class="kicker">体检报告</div>
+      <div class="h1" style="margin-top:22px">看起来，每一项都做对了</div>
+    </div>
+    <div class="rows">
+      <div class="row"><span class="k">README 行数</span><span class="v num">561</span></div>
+      <div class="row"><span class="k">章节数 H2</span><span class="v num">19</span></div>
+      <div class="row"><span class="k">徽章</span><span class="v num">9</span></div>
+      <div class="row"><span class="k">审计得分</span><span class="v num">94</span></div>
+    </div>
+    <div class="foot" id="s2f">门面满分、GEO 有章法、社区 7/7 —— 所有「该做的事」都做了</div>
+  </section>
+
+  <!-- S3 转折：策略层空着 -->
+  <section class="shot" id="s3">
+    <div class="head">
+      <div class="kicker">可是</div>
+    </div>
+    <div class="score num">94</div>
+    <div class="barlab">策略层 · 定位与信息架构</div>
+    <div class="track"><div class="fill" id="s3f"></div></div>
+    <div class="q" id="s3q">4.9 / 14</div>
+  </section>
+
+  <!-- S4 判：四真四伪 -->
+  <section class="shot" id="s4">
+    <div class="head">
+      <div class="kicker">四真四伪</div>
+      <div class="h1" style="margin-top:22px;font-size:64px">给谁用，是可以被判的</div>
+    </div>
+    <div class="rows">
+      <div class="row" data-i="0"><span class="id">A</span><span class="name">群体真实</span>
+        <span class="note">有自称、有 ≥2 处聚集地</span><span class="mk navy">✓</span></div>
+      <div class="row" data-i="1"><span class="id">B</span><span class="name">约束不可选</span>
+        <span class="note">合同、期限、法规——不是偏好</span><span class="mk navy">✓</span></div>
+      <div class="row" data-i="2"><span class="id">C</span><span class="name">需求独立</span>
+        <span class="note">把产品拿掉，这句话仍成立</span><span class="mk navy">✓</span></div>
+      <div class="row" data-i="3"><span class="id">D</span><span class="name">现状难受</span>
+        <span class="note">现在用笨办法凑合，且受不了</span><span class="mk navy">✓</span></div>
+    </div>
+  </section>
+
+  <!-- S5 停：定位没成立 -->
+  <section class="shot" id="s5">
+    <div class="wrap">
+      <div class="a" id="s5a">改的不是文案</div>
+      <div class="ln" id="s5l"></div>
+      <div class="b" id="s5b">是给谁用</div>
+    </div>
+  </section>
+
+  <!-- S6 量：五层 -->
+  <section class="shot" id="s6">
+    <div class="head">
+      <div class="kicker">五层</div>
+      <div class="h1" style="margin-top:22px;font-size:64px">顺序不能反</div>
+    </div>
+    <div class="layers">
+      <div class="ly" data-i="0"><span class="dot"></span><span class="tag">L1</span>
+        <span class="nm">定位</span><span class="sc">positioning.py</span></div>
+      <div class="ly" data-i="1"><span class="dot"></span><span class="tag">L2</span>
+        <span class="nm">信息架构</span><span class="sc">message.py</span></div>
+      <div class="ly" data-i="2"><span class="dot"></span><span class="tag">L3</span>
+        <span class="nm">可得性</span><span class="sc">audit.py</span></div>
+      <div class="ly" data-i="3"><span class="dot"></span><span class="tag">L4</span>
+        <span class="nm">分发</span><span class="sc">launch.py</span></div>
+      <div class="ly" data-i="4"><span class="dot"></span><span class="tag">L5</span>
+        <span class="nm">度量</span><span class="sc">metrics.py</span></div>
+    </div>
+  </section>
+
+  <!-- S7 落：真实输出 -->
+  <section class="shot" id="s7">
+    <div class="head"><div class="kicker">补上之后 · 策略层</div></div>
+    <div class="big num"><span id="s7n">0.0</span><span class="u"> / 14</span></div>
+    <div class="met">
+      <div class="r"><span>定位文档</span><b>1 份，四条全过</b></div>
+      <div class="r"><span>冒烟测试</span><b>19 / 19</b></div>
+      <div class="r"><span>脚本</span><b>10 个</b></div>
+      <div class="r"><span>运行时依赖</span><b>0</b></div>
+    </div>
+    <div class="foot" id="s7f">$ python3 scripts/audit.py . --html out/report.html</div>
+  </section>
+
+  <!-- S8 收 -->
+  <section class="shot" id="s8">
+    <div class="wrap">
+      <div class="kicker" id="s8k">repo-optimization-kit</div>
+      <div class="name" id="s8n">五层顺序不能反</div>
+      <div class="ln" id="s8l"></div>
+      <div class="url" id="s8u">github.com/Dragon-01-you/repo-optimization-kit</div>
+      <div class="tag" id="s8t">先定人群，再改文案</div>
+      <div class="meta" id="s8m"><span>MIT</span><span>10 个脚本</span><span>零依赖</span></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = (x) => 1 - Math.pow(1 - x, 3);
+// 区间进度：t 在 [a,b] 内返回 0→1
+const seg = (t, a, b) => ease(clamp((t - a) / (b - a)));
+
+function shot(el, t, inT, outT, opts = {}) {
+  if (!el) return;
+  const fadeIn = opts.fadeIn ?? 0.42;
+  const fadeOut = opts.fadeOut ?? 0.34;
+  let o = seg(t, inT, inT + fadeIn) - seg(t, outT - fadeOut, outT);
+  o = clamp(o);
+  el.style.opacity = o.toFixed(4);
+  const dy = (1 - seg(t, inT, inT + fadeIn)) * (opts.rise ?? 14);
+  el.style.transform = `translateY(${dy.toFixed(2)}px)`;
+}
+
+window.render = function (t) {
+  // ---------- S1 0.0–2.6 ----------
+  shot($('#s1'), t, 0.0, 2.6, { rise: 0 });
+  const n1 = seg(t, 0.10, 0.75);
+  $('#s1n').style.opacity = n1.toFixed(3);
+  $('#s1n').style.transform = `translateY(${((1 - n1) * 40).toFixed(1)}px)`;
+  $('#s1u').style.opacity = seg(t, 0.35, 0.75).toFixed(3);
+  $('#s1k').style.opacity = seg(t, 0.55, 1.0).toFixed(3);
+  $('#s1h').style.opacity = seg(t, 0.80, 1.35).toFixed(3);
+  $('#s1h').style.transform = `translateY(${((1 - seg(t, 0.80, 1.35)) * 22).toFixed(1)}px)`;
+
+  // ---------- S2 2.6–6.0 ----------
+  shot($('#s2'), t, 2.62, 6.02, { rise: 0 });
+  $('#s2 .head').style.opacity = seg(t, 2.70, 3.15).toFixed(3);
+  $$('#s2 .row').forEach((r, i) => {
+    const p = seg(t, 3.05 + i * 0.42, 3.55 + i * 0.42);
+    r.style.opacity = p.toFixed(3);
+    r.style.transform = `translateY(${((1 - p) * 18).toFixed(1)}px)`;
+    r.style.borderTopColor = p > 0.6 ? 'var(--hair)' : 'transparent';
+  });
+  $('#s2f').style.opacity = seg(t, 5.05, 5.55).toFixed(3);
+
+  // ---------- S3 6.0–9.4 ----------
+  shot($('#s3'), t, 6.04, 9.42, { rise: 0 });
+  const sc = seg(t, 6.25, 6.95);
+  $('#s3 .score').style.opacity = (sc * 0.55).toFixed(3);
+  $('#s3 .head').style.opacity = seg(t, 6.10, 6.50).toFixed(3);
+  $('#s3 .barlab').style.opacity = seg(t, 7.10, 7.55).toFixed(3);
+  $('#s3 .track').style.opacity = seg(t, 7.10, 7.45).toFixed(3);
+  const fill = seg(t, 7.35, 8.55);
+  $('#s3f').style.width = (fill * 0.35 * 100).toFixed(2) + '%';  // 4.9/14 ≈ 35%
+  $('#s3q').style.opacity = seg(t, 8.30, 8.80).toFixed(3);
+  $('#s3q').style.transform = `translateY(${((1 - seg(t, 8.30, 8.80)) * 16).toFixed(1)}px)`;
+
+  // ---------- S4 9.4–13.0 ----------
+  shot($('#s4'), t, 9.44, 13.02, { rise: 0 });
+  $('#s4 .head').style.opacity = seg(t, 9.55, 10.0).toFixed(3);
+  $$('#s4 .row').forEach((r, i) => {
+    const p = seg(t, 9.95 + i * 0.62, 10.45 + i * 0.62);
+    r.style.opacity = p.toFixed(3);
+    r.style.transform = `translateY(${((1 - p) * 20).toFixed(1)}px)`;
+    r.style.borderTopColor = p > 0.6 ? 'var(--hair)' : 'transparent';
+  });
+
+  // ---------- S5 13.0–17.0（全片唯一停顿）----------
+  shot($('#s5'), t, 13.04, 17.02, { rise: 0 });
+  const a = seg(t, 13.35, 14.15);
+  $('#s5a').style.opacity = a.toFixed(3);
+  $('#s5a').style.transform = `translateY(${((1 - a) * 24).toFixed(1)}px)`;
+  $('#s5l').style.opacity = seg(t, 14.20, 14.85).toFixed(3);
+  $('#s5b').style.opacity = seg(t, 14.55, 15.25).toFixed(3);
+
+  // ---------- S6 17.0–21.5 ----------
+  shot($('#s6'), t, 17.04, 21.52, { rise: 0 });
+  $('#s6 .head').style.opacity = seg(t, 17.15, 17.60).toFixed(3);
+  $$('#s6 .ly').forEach((r, i) => {
+    const p = seg(t, 17.55 + i * 0.60, 18.05 + i * 0.60);
+    r.style.opacity = p.toFixed(3);
+    r.style.transform = `translateX(${((1 - p) * -26).toFixed(1)}px)`;
+    r.style.borderTopColor = p > 0.6 ? 'var(--hair)' : 'transparent';
+    const dot = r.querySelector('.dot');
+    dot.style.background = p > 0.85 ? 'var(--navy)' : 'var(--hair)';
+  });
+
+  // ---------- S7 21.5–26.0 ----------
+  shot($('#s7'), t, 21.54, 26.02, { rise: 0 });
+  $('#s7 .head').style.opacity = seg(t, 21.65, 22.10).toFixed(3);
+  const big = seg(t, 21.95, 22.60);
+  $('#s7n').textContent = (big * 14).toFixed(1);
+  $('#s7 .big').style.opacity = big.toFixed(3);
+  $$('#s7 .met .r').forEach((r, i) => {
+    const p = seg(t, 22.75 + i * 0.38, 23.25 + i * 0.38);
+    r.style.opacity = p.toFixed(3);
+    r.style.borderTopColor = p > 0.6 ? 'var(--hair)' : 'transparent';
+  });
+  $('#s7f').style.opacity = seg(t, 24.30, 24.85).toFixed(3);
+
+  // ---------- S8 26.0–30.0 ----------
+  shot($('#s8'), t, 26.04, 30.0, { rise: 0, fadeOut: 0.2 });
+  $('#s8k').style.opacity = seg(t, 26.25, 26.75).toFixed(3);
+  const nm = seg(t, 26.55, 27.25);
+  $('#s8n').style.opacity = nm.toFixed(3);
+  $('#s8n').style.transform = `translateY(${((1 - nm) * 26).toFixed(1)}px)`;
+  $('#s8l').style.opacity = seg(t, 27.35, 27.85).toFixed(3);
+  const u = seg(t, 27.55, 28.25);
+  $('#s8u').style.opacity = u.toFixed(3);
+  $('#s8u').style.transform = `translateY(${((1 - u) * 18).toFixed(1)}px)`;
+  $('#s8t').style.opacity = seg(t, 28.10, 28.65).toFixed(3);
+  $('#s8m').style.opacity = seg(t, 28.55, 29.10).toFixed(3);
+};
+
+// 初始：若 URL 带 ?t=，直接渲染该帧（供截图用）
+window.addEventListener('DOMContentLoaded', () => {
+  const p = new URLSearchParams(location.search);
+  const t = parseFloat(p.get('t') || '0');
+  window.render(t);
+  document.documentElement.setAttribute('data-ready', '1');
+});
+</script>
+</body>
+</html>
