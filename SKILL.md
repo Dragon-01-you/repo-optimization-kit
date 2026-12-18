@@ -1,17 +1,19 @@
 ---
 name: repo-optimization-kit
-description: "把 GitHub 仓库优化到顶尖开源项目标准的五层方法：L1 定位（对谁说、竞争替代品、四真四伪判定）、L2 信息架构（一句话→三支柱→证据→异议）、L3 可得性（README/SEO/GEO/llms.txt/配图/宣传片/品牌资产）、L4 分发运营（发布时序、渠道、发布后复利、社区装置）、L5 度量（star 之外的六个指标与快照对比）。用于新仓库发布前包装、既有仓库改造、README 重写、定位诊断、demo GIF、social preview、对标顶尖仓库，或用户问「为什么没人用/没 star」「怎么让 AI 搜索引用我」。"
+description: "把 GitHub 仓库优化到顶尖开源项目标准的五层方法：L1 定位（对谁说、竞争替代品、四真四伪判定，必须由项目所有者确认、AI 不得自定）、L2 信息架构（一句话→三支柱→证据→异议）、L3 可得性（README/SEO/GEO/llms.txt/配图/宣传片/品牌资产）、L4 分发运营（发布时序、渠道、发布后复利、社区装置）、L5 度量（star 之外的六个指标与快照对比）。用于新仓库发布前包装、既有仓库改造、README 重写、定位诊断、demo GIF、social preview、对标顶尖仓库，或用户问「为什么没人用/没 star」「怎么让 AI 搜索引用我」。"
 license: MIT
 compatibility: "需要 Python 3.10+。positioning/message/voice/launch 零依赖离线可跑；audit/benchmark/metrics 需网络与 GITHUB_TOKEN 才能查远端；SVG 渲染需 headless Chrome（可降级 rsvg-convert）。"
 metadata:
   author: xh-forensics
-  version: "3.0.0"
-  updated: "2026-11-28"
+  version: "3.1.0"
+  updated: "2026-12-18"
 ---
 
-# Repo Optimization Kit · v3.0
+# Repo Optimization Kit · v3.1
 
 把仓库包装成「值得点 star」的样子。**五层顺序不能反**：先定人群，再定话术，再谈被看见，最后谈持续。
+
+> **v3.1 硬闸门**：L1 定位由**项目所有者**确认，AI 不得自行拍板。见下面「L1 闸门」。
 
 ## When to use
 
@@ -34,12 +36,41 @@ metadata:
 
 文字层横跨：`voice.py` 扫 AI 味（空泛词 / 三连排比 / 假对比 / 无主语句）。
 
+## L1 闸门：定位由项目所有者确认，AI 不得自定
+
+**这是硬约束，先于任何改写。** 定位（群体 / 约束 / 需求 / 品类）是项目所有者的决定，不是 AI 的推断。
+AI 在 L1 只能做三件事：**问 → 整理 → 校验**。
+
+1. **先问，别猜**：按 [10-positioning.md](references/10-positioning.md) 的五问向项目所有者提问
+   （用 AskUserQuestion 或直接停下来等回复）。所有者的回答逐字记进 brief，不要替他改写成「更像定位」的话。
+2. **停一次**：把 brief + 四真四伪结果 + 候选定位摆给所有者，**停下来等一句明确确认**（「确认」/「改 X」）。
+   没有这句确认，不得写 `POSITIONING.md`，不得改 README。
+3. **确认后才落盘**：在 brief 的 `confirmation` 里填 `confirmed_by` / `confirmed_at` / `note`（所有者原话），
+   再 `--out`。`positioning.py --check` 与 `--lint` 都会校验这一行——缺确认直接判不通过。
+
+AI 自定定位的典型症状（出现即停，退回 L1）：
+
+- 替所有者写了「群体」，或把身份大类改写成「更像群体」的句子来凑通过；
+- 在 brief 里自己填 `confirmation`；
+- 没问过所有者就宣布「四真四伪 4/4 通过」并开始改 README。
+
+## 人机分工（哪些步骤必须停下来等人）
+
+| 步骤 | 谁做 | 是否必须停下来 |
+|---|---|---|
+| L1 定位（群体 / 约束 / 需求 / 品类） | **项目所有者回答**，AI 提问 + 整理 + 校验 | **必须**：等所有者一句确认 |
+| L2 一句话 / 三支柱 | AI 起草，基于已确认的 L1 | 给所有者过目 |
+| L3 README / SEO / GEO / 配图 | AI 执行 | 不用停，但改动前说明 |
+| 社交预览上传、DNS、付费服务 | **只能人做** | 写进「人工步骤」清单 |
+| L4 发布渠道与时机 | 所有者决定 | **必须**：AI 只给候选 |
+
 ## 确定性触发映射
 
 | 用户说的 | 走哪条 | 必读 |
 |---|---|---|
-| 优化这个仓库 / 发布前检查 | L1→L5 全跑 | 本文全部 |
+| 优化这个仓库 / 发布前检查 | L1→L5 全跑（**L1 先停下来问所有者**） | 本文全部 |
 | 为什么没人用 / 没 star / 给谁用 | **只跑 L1**，别急着改 README | 10-positioning |
+| 没有定位文档 / 定位是 AI 写的 | 只跑 L1 闸门：向所有者提问、确认、重写 | 10-positioning |
 | 重写 README / 改文案 | L2 + L3，先确认 L1 已完成 | 11-message、03-readme |
 | 让 AI 搜索收录 / GEO / AEO | L3 | 02-geo |
 | 做演示 / 宣传片 / 配图 | L3 | 04-visuals、05-promo-video |
@@ -50,10 +81,10 @@ metadata:
 ## Commands
 
 ```bash
-# ---- L1 定位（先做这个）----
+# ---- L1 定位（先做这个；brief 填完先给所有者确认，再把确认写进 confirmation）----
 python3 scripts/positioning.py --template > brief.json
-python3 scripts/positioning.py --brief brief.json --check      # 四真四伪自检
-python3 scripts/positioning.py --brief brief.json --out POSITIONING.md
+python3 scripts/positioning.py --brief brief.json --check      # 四真四伪 + 确认闸门
+python3 scripts/positioning.py --brief brief.json --out POSITIONING.md   # 未确认会拒绝写
 python3 scripts/positioning.py --lint POSITIONING.md
 
 # ---- L2 信息架构 ----
@@ -95,7 +126,11 @@ python3 scripts/metrics.py --diff .metrics/2026-10.json .metrics/2026-11.json
 判错档位的代价：手册写成路由器 → 用户装不起来；路由器写成手册 → 首屏被目录淹没。
 详见 [08-archetypes.md](references/08-archetypes.md)。
 
-### Stage 1 · L1 定位
+### Stage 1 · L1 定位（唯一必须停下来问人的一步）
+
+**先停：向项目所有者提问，不要自己给定位**（见上面「L1 闸门」）。
+五问逐条问、逐条记原话 → 整理进 brief → 把四真四伪结果与候选定位摆给所有者 → **等一句明确确认** →
+把确认写进 `confirmation` → 才能 `--out` 与 `--lint`。
 
 四真四伪必须全过：群体真实 / 约束不可选 / 需求独立 / 现状难受。
 **「加验证」意味着 A 项要有证据**：这群人在哪出现、怎么自称、有没有 ≥3 个帖子在讨论这个痛。
@@ -177,6 +212,7 @@ rubric 是**唯一事实源** → [00-rubric.md](references/00-rubric.md)。
 - **人工步骤必须显式列出**：社交预览上传、DNS、付费服务
 - **一次 PR 一件事**：大改 README 前先开分支
 - **定位没过不改文案**：改的是定位，不是措辞
+- **定位不由 AI 拍板**：群体 / 约束 / 需求 / 品类必须来自项目所有者；`confirmation` 未填不得写 `POSITIONING.md`、不得改 README
 
 ## 参考索引
 

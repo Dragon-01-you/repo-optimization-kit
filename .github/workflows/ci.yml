@@ -30,7 +30,7 @@ jobs:
       - name: Lint (errors only)
         run: ruff check scripts/ --select F,E9
 
-      - name: Smoke suite (19 checks)
+      - name: Smoke suite (25 checks)
         run: python3 tests/smoke.py
 
       - name: Contract — voice self-check on README

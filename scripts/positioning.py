@@ -13,10 +13,17 @@
   C 需求独立  一句话、有具体后果、把产品拿掉这句话仍成立
   D 现状难受  现在正用某种笨办法凑合，且受不了
 
+人工确认闸门（v3.1，硬约束）：
+  定位归项目所有者，不归 AI。brief 必须带 confirmation.confirmed_by 与
+  confirmation.confirmed_at（YYYY-MM-DD）：
+  - --check 缺确认判不通过（exit 1）
+  - --out 未确认直接拒绝写 POSITIONING.md
+  - --lint 要求文档里有 `> 确认：<所有者> 于 <YYYY-MM-DD> 确认` 一行
+
 用法:
   python3 scripts/positioning.py --brief brief.json --out POSITIONING.md
   python3 scripts/positioning.py --lint POSITIONING.md
-  python3 scripts/positioning.py --brief brief.json --check      # 只跑四真四伪，不写文件
+  python3 scripts/positioning.py --brief brief.json --check      # 四真四伪 + 确认闸门，不写文件
   python3 scripts/positioning.py --template > brief.template.json
 
 退出码: 0 通过 / 1 有阻塞问题 / 2 用法错误
@@ -157,6 +164,20 @@ def run_tests(b: dict) -> list[dict]:
     return out
 
 
+def check_confirmation(b: dict) -> list[str]:
+    """人工确认闸门：定位由项目所有者确认，AI 只提问、整理、校验。"""
+    errs: list[str] = []
+    c = b.get("confirmation") or {}
+    by = str(c.get("confirmed_by") or "").strip()
+    at = str(c.get("confirmed_at") or "").strip()
+    if not by:
+        errs.append("缺人工确认：confirmation.confirmed_by 为空——"
+                    "定位必须由项目所有者确认，AI 不得自行拍板（先停下来问所有者）")
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", at):
+        errs.append("缺人工确认日期：confirmation.confirmed_at 要写成 YYYY-MM-DD")
+    return errs
+
+
 def check_attributes(b: dict) -> list[str]:
     errs = []
     attrs = b.get("attributes") or []
@@ -192,9 +213,12 @@ def render(b: dict) -> str:
     L: list[str] = []
     a = L.append
 
+    conf = b.get("confirmation") or {}
     a(f"# 定位 · {b.get('product', '?')}")
     a("")
     a(f"> 生成时间：{b.get('_generated', '')}　理论：Dunford 五步 + Godin 最小可行市场")
+    a(f"> 确认：{conf.get('confirmed_by', '待确认')} 于 {conf.get('confirmed_at', '待确认')} 确认"
+      + (f"；{conf['note']}" if conf.get("note") else ""))
     a("")
     a("## 一句话定位")
     a("")
@@ -292,6 +316,14 @@ def lint(path: Path) -> tuple[list[str], list[str]]:
     if re.search(r"\{[^}\n]{4,}\}", text):
         errs.append("有未填的 {占位}——定位文档不能留占位")
 
+    # 人工确认闸门：定位归项目所有者，AI 不得自定
+    cm = re.search(r"^>\s*确认：\s*(.+?)\s+于\s+(\d{4}-\d{2}-\d{2})\s+确认", text, re.M)
+    if not cm:
+        errs.append("缺人工确认行：> 确认：<项目所有者> 于 YYYY-MM-DD 确认——"
+                    "定位归项目所有者，AI 不得自定（见 SKILL.md 的 L1 闸门）")
+    elif re.search(r"待确认|未确认|草稿|AI", cm.group(1)):
+        errs.append(f"定位尚未由项目所有者确认（「{cm.group(1)}」）——先让所有者确认，再改 README")
+
     # 只检查「群体」与「需求」两行，不扫全文（避免章节名与正文误报）
     def field(label: str) -> str:
         m = re.search(rf"^-\s*\*\*{label}\*\*：(.+)$", text, re.M)
@@ -350,6 +382,8 @@ def main() -> int:
             "attributes": [{"attribute": "别人没有的能力", "value": "客户得到什么",
                             "proof": "可验证的证据链接或数字"}],
             "not_for": ["明确不服务的一类人及原因"],
+            "confirmation": {"confirmed_by": "", "confirmed_at": "",
+                             "note": "项目所有者的确认原话/方式（由人确认后才填）"},
         }, ensure_ascii=False, indent=2))
         return 0
 
@@ -373,13 +407,14 @@ def main() -> int:
     brief = json.loads(Path(args.brief).read_text(encoding="utf-8"))
 
     tests = run_tests(brief)
-    errs = check_attributes(brief)
+    errs = check_attributes(brief) + check_confirmation(brief)
     failed = [t for t in tests if not t["pass"]]
 
     if args.json or args.check:
         print(json.dumps({
             "tests": tests,
             "errors": errs,
+            "confirmed": not check_confirmation(brief),
             "ready": not failed and not errs,
         }, ensure_ascii=False, indent=2))
         if args.check:
@@ -391,6 +426,13 @@ def main() -> int:
             print(f"[x] {e}")
 
     if args.out:
+        conf_errs = check_confirmation(brief)
+        if conf_errs:
+            for e in conf_errs:
+                print(f"[x] {e}")
+            print("[!] 定位未经项目所有者确认——拒绝写 POSITIONING.md。"
+                  "先停下来问所有者，把确认写进 brief 的 confirmation。")
+            return 1
         import datetime
         brief["_generated"] = datetime.date.today().isoformat()
         Path(args.out).write_text(render(brief), encoding="utf-8")
