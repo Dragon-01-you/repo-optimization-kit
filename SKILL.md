@@ -30,7 +30,7 @@ metadata:
 |---|---|---|---|
 | **L1 定位** | 对谁说？不用你会用什么？ | `positioning.py` | [10-positioning.md](references/10-positioning.md) |
 | **L2 信息架构** | 一句话怎么说？三根支柱是什么？ | `message.py` | [11-message.md](references/11-message.md) |
-| **L3 可得性** | 被找到吗？被认出吗？ | `audit.py` / `benchmark.py` / `render_svg.py` | 01–09 各篇 |
+| **L3 可得性** | 被找到吗？被认出吗？ | `discoverability.py` / `audit.py` / `benchmark.py` / `render_svg.py` | 01–09 各篇 |
 | **L4 分发运营** | 发在哪？发完呢？ | `launch.py` | [12-distribution.md](references/12-distribution.md) |
 | **L5 度量** | 除了 star 看什么？ | `metrics.py` | [13-metrics.md](references/13-metrics.md) |
 
@@ -97,6 +97,7 @@ python3 scripts/voice.py README.md
 python3 scripts/voice.py README.md --max-score 85              # CI 用
 
 # ---- L3 可得性 ----
+python3 scripts/discoverability.py --repo owner/repo --keywords "obsidian,json canvas,mcp"
 python3 scripts/audit.py /path/to/repo --artifacts ./out        # 评分卡 + 行动清单
 python3 scripts/benchmark.py owner/repo                         # 对标顶流
 python3 scripts/render_svg.py art.svg art.png --scale 2
@@ -152,6 +153,18 @@ python3 scripts/metrics.py --diff .metrics/2026-10.json .metrics/2026-11.json
 - README 结构 → [03-readme.md](references/03-readme.md)
 - 品牌资产与物理入口 → [09-brand-assets.md](references/09-brand-assets.md)
 - 配图 / GIF / 宣传片 → [04-visuals.md](references/04-visuals.md)、[05-promo-video.md](references/05-promo-video.md)
+
+### Stage 3 闸门：搜不到就不算做完
+
+**GitHub 默认搜索只索引 `name` / `description` / `topics`，不索引 README。**
+所以「README 写得很漂亮」和「能被搜到」是两件事，前者不能推出后者。
+
+- 做完元数据改动后，**必须**跑 `discoverability.py` 实测，不能自评通过
+- 只要目标词仍未进前 20，就只能报「已做 X，实测仍未命中，原因是 Y」，**不许写「已优化完成」**
+- description / topics 属于 `administration:write` 权限，`ghu_` 令牌大概率 403。
+  遇到 403 就**停下来交给人**，把待填内容整理成清单，不要反复重试或换端点硬绕
+- 搜索引擎（Google/Bing）收录靠外链，`github.com` 不是用户域名，IndexNow 无从提交。
+  这部分只能靠外部文章与 awesome-list 反链，属人工环节
 
 ### Stage 4 · L4 分发
 

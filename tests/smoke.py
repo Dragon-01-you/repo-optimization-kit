@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
 CORE = ["positioning", "message", "voice", "launch", "metrics", "audit",
-        "benchmark", "render_svg"]
+        "benchmark", "render_svg", "discoverability"]
 # 这两个要 Pillow，是可选依赖：没装就跳过，不算失败（CI 里会装上，所以 CI 一定测到）
 MEDIA = ["make_terminal_gif", "crop_social_preview"]
 
@@ -143,6 +143,23 @@ def main() -> int:
                               encoding="utf-8")
         r = run([str(SCRIPTS / "positioning.py"), "--lint", str(no_confirm)])
         check("缺确认行的定位文档 lint 报错", r.returncode == 1, r.stdout[-200:])
+
+    print("[4c] 可得性：描述前 100 字符必须有检索词（离线模式，不联网）")
+    # 真实踩到的坑：描述里只有自造词，GitHub 默认搜索完全不认
+    selfmade = "XH-思维稿桌 (xh-draftboard) · 本地优先思维画布（自由脚手架）"
+    r = run([str(SCRIPTS / "discoverability.py"), "--desc", selfmade,
+             "--keywords", "obsidian,json canvas,mcp"])
+    check("自造词描述判不通过", r.returncode == 1, r.stdout[-200:])
+    # 检索词压在开头才算通过
+    good_desc = "JSON Canvas 1.0 + Obsidian compatible local-first thinking canvas. 思维画布"
+    r = run([str(SCRIPTS / "discoverability.py"), "--desc", good_desc,
+             "--keywords", "obsidian,json canvas"])
+    check("检索词前置的描述通过", r.returncode == 0, r.stdout[-200:])
+    # 词边界：不该把自造词内部片段当成命中
+    late = "一个自造词产品 xmcpfoo"
+    r = run([str(SCRIPTS / "discoverability.py"), "--desc", late,
+             "--keywords", "mcp"])
+    check("词边界不误命中", r.returncode == 1, r.stdout[-200:])
 
     print("[5] 文字体检能抓到 AI 味")
     with tempfile.TemporaryDirectory() as tmp:
